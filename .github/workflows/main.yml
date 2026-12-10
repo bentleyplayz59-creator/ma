@@ -50,5 +50,5 @@ jobs:
           body: |
             Experimental SMAPI mod build. In-game testing is not yet confirmed.
           files: _releases/RobotHelper.zip
-          prerelease: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
           fail_on_unmatched_files: true
