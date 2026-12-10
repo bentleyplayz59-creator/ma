@@ -4,9 +4,13 @@ name: Build RobotHelper
 on:
   push:
     branches: [ main, master ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -27,8 +31,29 @@ jobs:
       - name: Build project
         run: dotnet build RobotHelper.csproj --configuration Release --no-restore
 
-      - name: Upload build artifacts
+      - name: Package installable SMAPI mod
+        run: |
+          mkdir -p package/RobotHelper _releases
+          cp manifest.json package/RobotHelper/manifest.json
+          cp bin/Release/net6.0/RobotHelper.dll package/RobotHelper/RobotHelper.dll
+          (cd package && zip -r ../_releases/RobotHelper.zip RobotHelper)
+          unzip -Z1 _releases/RobotHelper.zip | grep -qx 'RobotHelper/manifest.json'
+          unzip -Z1 _releases/RobotHelper.zip | grep -qx 'RobotHelper/RobotHelper.dll'
+
+      - name: Upload installable mod artifact
         uses: actions/upload-artifact@v4
         with:
           name: RobotHelper-Release
-          path: bin/Release/
+          path: _releases/RobotHelper.zip
+          if-no-files-found: error
+
+      - name: Publish experimental GitHub Release
+        if: success() && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Restaurant Robot Helper ${{ github.ref_name }}
+          body: |
+            Experimental SMAPI mod build. In-game testing is not yet confirmed.
+          files: _releases/RobotHelper.zip
+          prerelease: true
+          fail_on_unmatched_files: true
