@@ -20,16 +20,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '6.0.x'
-
-      - name: Restore dependencies
-        run: dotnet restore RobotHelper.csproj
+      - name: Add SMAPI build environment
+        uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
 
       - name: Build project
-        run: dotnet build RobotHelper.csproj --configuration Release --no-restore
+        run: dotnet build RobotHelper.csproj --configuration Release
 
       - name: Package installable SMAPI mod
         run: |
